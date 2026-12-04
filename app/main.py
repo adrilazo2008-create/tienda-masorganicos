@@ -891,8 +891,11 @@ def checkout_confirmar(
         clientes.buscar_por_email(email) if email else None)
     if graba:
         if cli:
+            # Si la cuenta tiene el celular vacio o invalido (se registro sin celular), se completa con el que acaba de
+            # escribir (ya validado arriba): sin esto los avisos de WhatsApp del pedido no le llegaban (2026-12-03).
+            completar_tel = None if clientes.celular_valido(str(cli.telefono or "")) else telefono
             clientes.actualizar(cli.id, nombre=nombre or None, apellido=apellido or None,
-                                email=email or None)
+                                email=email or None, telefono=completar_tel)
             cli = clientes.obtener(cli.id)
         else:
             cli = clientes.crear(nombre, apellido, telefono, email)
