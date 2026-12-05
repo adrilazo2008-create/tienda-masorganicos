@@ -291,6 +291,27 @@ def actualizar(cliente_id: int, *, nombre: Optional[str] = None, apellido: Optio
 def guardar_direccion(cliente_id: int, direccion: str, altura: int, localidad: str,
                       id_zona: int, info_adicional: str = "", codigo_postal: int = 0,
                       principal: bool = True, barrio: str = "", lote: str = "") -> int:
+    # Si la persona ya tiene activa esta MISMA direccion (calle, altura, localidad, barrio y lote), no se crea otra: se reusa
+    # y se la deja como principal. Antes cada pedido con envio insertaba una fila nueva (hasta 16 iguales por cliente).
+    with engine_tienda.connect() as cx:
+        igual = cx.execute(text("""
+            SELECT id_direccion FROM direccion
+            WHERE id_cliente = :c AND activo = 1
+              AND TRIM(LOWER(COALESCE(direccion, ''))) = :dir AND COALESCE(altura, 0) = :alt
+              AND TRIM(LOWER(COALESCE(localidad, ''))) = :loc
+              AND TRIM(LOWER(COALESCE(barrio, ''))) = :barrio AND TRIM(LOWER(COALESCE(lote, ''))) = :lote
+            ORDER BY principal DESC, id_direccion DESC LIMIT 1"""),
+            dict(c=cliente_id, dir=direccion.strip().lower(), alt=int(altura or 0), loc=localidad.strip().lower(),
+                 barrio=(barrio or "").strip().lower(), lote=(lote or "").strip().lower())).first()
+    if igual:
+        id_existente = int(igual.id_direccion)
+        with engine_tienda.begin() as cx:
+            if principal:
+                cx.execute(text("UPDATE direccion SET principal = (id_direccion = :id) WHERE id_cliente = :c"),
+                           {"c": cliente_id, "id": id_existente})
+            cx.execute(text("UPDATE direccion SET id_zona = :z, infoAdicional = :info WHERE id_direccion = :id"),
+                       {"z": id_zona, "info": info_adicional.strip(), "id": id_existente})
+        return id_existente
     if principal:
         with engine_tienda.begin() as cx:
             cx.execute(text("UPDATE direccion SET principal = 0 WHERE id_cliente = :c"),

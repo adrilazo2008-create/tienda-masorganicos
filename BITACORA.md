@@ -1001,3 +1001,6 @@ ERRORES míos en el commit anterior (0c142a3), arreglados en el mismo día: (1) 
 
 ## 2026-12-03 - Checkout: completa el celular de la cuenta si lo tenía vacío o inválido
 Caso Viviana Gerber (users.id 4436, pedido 22948): la cuenta tenía `telefono = 0`; el checkout validaba el celular tipeado pero, con sesión iniciada, no lo guardaba en la cuenta, así que el aviso automático de WhatsApp daba «teléfono no válido». Ahora, al confirmar el pedido, si el celular guardado de la cuenta no es válido (`celular_valido`) se reemplaza por el que acaba de escribir (que ya pasó la validación). Se corrigió a mano `users.telefono` de esa clienta (1155285929). Quedan 22 cuentas con teléfono 0 y cliente vinculado (se arreglan solas cuando hagan un pedido; o se pueden completar desde el ERP).
+
+## 2026-12-05 — Direcciones repetidas en el checkout
+- `clientes.guardar_direccion` insertaba una fila nueva en `direccion` en CADA pedido con envío, aunque fuera la misma dirección (algunos clientes llegaron a 16 iguales). Ahora, si el cliente ya tiene activa la misma dirección (calle, altura, localidad, barrio y lote, sin importar mayúsculas), se reusa esa fila: se la deja como principal y se actualizan zona e indicaciones. Las filas repetidas que ya existen siguen ahí hasta limpiarlas aparte.
