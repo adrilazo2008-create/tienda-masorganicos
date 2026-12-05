@@ -1004,3 +1004,5 @@ Caso Viviana Gerber (users.id 4436, pedido 22948): la cuenta tenía `telefono = 
 
 ## 2026-12-05 — Direcciones repetidas en el checkout
 - `clientes.guardar_direccion` insertaba una fila nueva en `direccion` en CADA pedido con envío, aunque fuera la misma dirección (algunos clientes llegaron a 16 iguales). Ahora, si el cliente ya tiene activa la misma dirección (calle, altura, localidad, barrio y lote, sin importar mayúsculas), se reusa esa fila: se la deja como principal y se actualizan zona e indicaciones. Las filas repetidas que ya existen siguen ahí hasta limpiarlas aparte.
+
+- 2026-12-05: limpieza de direcciones repetidas existentes (a pedido, sin revisión manual): 116 grupos, 438 filas dadas de baja (`activo = 0`, no borradas), 922 pedidos reapuntados a la fila que se conservó (la principal, o la más nueva), copia de las filas dadas de baja en la tabla `direccion_dup_backup_20261205` de la base de la tienda. Quedan 2 grupos repetidos que no tienen calle (solo barrio). Ningún cliente quedó con dos direcciones principales.
