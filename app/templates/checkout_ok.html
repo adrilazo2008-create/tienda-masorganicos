@@ -84,5 +84,8 @@
 {% if meta_pixel and not ok.simulado %}
 <script>if(window.fbq)fbq('track','Purchase',{value:{{ ok.total }},currency:'ARS',num_items:{{ ok['items']|length }}},{eventID:{{ ('purchase-' ~ ok.numero)|tojson }}});</script>
 {% endif %}
+{% if google_ads_compra and not ok.simulado %}
+<script>try{ if(window.moConsent.get()!=='no'&&window.gtag){ window.cargarGoogleAds&&window.cargarGoogleAds(); gtag('event','conversion',{send_to:{{ google_ads_compra|tojson }},value:{{ ok.total }},currency:'ARS',transaction_id:{{ ('pedido-' ~ ok.numero)|tojson }}}); } }catch(e){}</script>
+{% endif %}
 {% if not ok.simulado %}<script>if(window.clarity)clarity('event','pedido_confirmado');</script>{% endif %}
 {% endblock %}

@@ -333,6 +333,8 @@ def ctx(request: Request, **extra):
         meta_pixel=contenido.meta_pixel_id() if not meta_capi.es_host_local(request) else "",
         meta_pixel_2=contenido.meta_pixel_id_2() if not meta_capi.es_host_local(request) else "",
         clarity_id=contenido.clarity_id(),
+        google_ads_id=contenido.google_ads_id() if not meta_capi.es_host_local(request) else "",
+        google_ads_compra=contenido.google_ads_compra() if not meta_capi.es_host_local(request) else "",
     )
     base.update(extra)
     return base

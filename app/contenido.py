@@ -47,6 +47,24 @@ def clarity_id() -> str:
         return ""
 
 
+def google_ads_id() -> str:
+    """ID de la etiqueta de Google Ads (AW-...) en app/data/integraciones.json. Vacío = desactivado."""
+    try:
+        data = json.loads((_DATA / "integraciones.json").read_text(encoding="utf-8"))
+        return str(data.get("google_ads_id") or "").strip()
+    except OSError:
+        return ""
+
+
+def google_ads_compra() -> str:
+    """send_to de la conversión «Compra» de Google Ads (AW-.../etiqueta)."""
+    try:
+        data = json.loads((_DATA / "integraciones.json").read_text(encoding="utf-8"))
+        return str(data.get("google_ads_compra") or "").strip()
+    except OSError:
+        return ""
+
+
 _TAGS = re.compile(r"<[^>]+>")
 
 

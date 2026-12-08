@@ -23,6 +23,23 @@ window.cargarPixel = function(){
 try { if (window.moConsent.get() !== 'no') window.cargarPixel(); } catch(e){}
 </script>
 {% endif %}
+{% if google_ads_id %}
+<script>
+/* Google Ads (etiqueta de Google): mide conversiones. Igual que Meta, se carga salvo que la persona haya tocado "Rechazar". */
+window.dataLayer = window.dataLayer || [];
+window.gtag = window.gtag || function(){ dataLayer.push(arguments); };
+window.cargarGoogleAds = function(){
+  if (window.moGadsCargado) return;
+  window.moGadsCargado = true;
+  var s = document.createElement('script'); s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id={{ google_ads_id }}';
+  document.head.appendChild(s);
+  gtag('js', new Date());
+  gtag('config', '{{ google_ads_id }}');
+};
+try { if (window.moConsent.get() !== 'no') window.cargarGoogleAds(); } catch(e){}
+</script>
+{% endif %}
 {% if clarity_id %}
 <script>
 /* Microsoft Clarity: heatmaps y grabaciones de sesión, para ver por dónde se
