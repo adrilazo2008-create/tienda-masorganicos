@@ -47,22 +47,28 @@ def clarity_id() -> str:
         return ""
 
 
+# Valores por defecto: el deploy conserva el integraciones.json de producción (se edita desde /admin),
+# así que los IDs nuevos del repo no llegan solos. Si el JSON no los trae, se usan estos.
+GOOGLE_ADS_ID_DEFECTO = "AW-18621522125"
+GOOGLE_ADS_COMPRA_DEFECTO = "AW-18621522125/IBb2COOwyccdEM3Bt69F"
+
+
 def google_ads_id() -> str:
     """ID de la etiqueta de Google Ads (AW-...) en app/data/integraciones.json. Vacío = desactivado."""
     try:
         data = json.loads((_DATA / "integraciones.json").read_text(encoding="utf-8"))
-        return str(data.get("google_ads_id") or "").strip()
+        return str(data.get("google_ads_id") or GOOGLE_ADS_ID_DEFECTO).strip()
     except OSError:
-        return ""
+        return GOOGLE_ADS_ID_DEFECTO
 
 
 def google_ads_compra() -> str:
     """send_to de la conversión «Compra» de Google Ads (AW-.../etiqueta)."""
     try:
         data = json.loads((_DATA / "integraciones.json").read_text(encoding="utf-8"))
-        return str(data.get("google_ads_compra") or "").strip()
+        return str(data.get("google_ads_compra") or GOOGLE_ADS_COMPRA_DEFECTO).strip()
     except OSError:
-        return ""
+        return GOOGLE_ADS_COMPRA_DEFECTO
 
 
 _TAGS = re.compile(r"<[^>]+>")
