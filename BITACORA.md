@@ -1012,3 +1012,7 @@ Caso Viviana Gerber (users.id 4436, pedido 22948): la cuenta tenía `telefono = 
 - `base.html` y `_pixel_head.html` cargan gtag.js (`cargarGoogleAds`) salvo que la persona haya tocado «Rechazar» (misma regla que Meta); `checkout_ok.html` manda el evento `conversion` con importe en ARS y `transaction_id = pedido-<número>`. No se carga en host local ni en pedidos simulados.
 - Campaña «Tienda - Búsqueda general» publicada el mismo día: solo red de búsqueda, 25 palabras clave en concordancia de frase (verduras agroecológicas/orgánicas, huevos pastoriles, pollo y carne de pastura, lácteos de tambo, bolsón), 15 títulos + 4 descripciones, ARS 5.000 por día, ubicaciones de Zona Norte sin Escobar/Pilar/Matheu/Del Viso y sin CABA (por lejanía; se evalúa sumarla). IA Max apagado.
 - Sin fondos hasta pagar la referencia de Banelco; promo: gastar ARS 300.000 antes del 2027-02-05. Primeras 1-2 semanas: mirar términos de búsqueda y clics, no ventas; evaluar costo por pedido desde la semana 3.
+
+## 2026-12-28 — «Otros datos» visible y stock de Granja descuenta lo pedido
+- La tienda nunca leía `mprimas.OtrosDatos` (nunca estuvo en el SELECT): ahora se muestra en la tarjeta y la ficha (`Producto.otros_datos`).
+- Granja (rubro 3, sin control de stock) no restaba lo ya pedido por la web sin facturar: la suprema de gaucho verde con 2 en stock y 4 pedidos no figuraba agotada. Ahora `_filtrar_por_stock` le resta lo reservado (sigue sin ocultarse) y aparece «Agotado»/«Reservar».

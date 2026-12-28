@@ -15,6 +15,7 @@
   <div class="card-body">
     <h3><a href="/producto/{{ p.id }}">{{ p.nombre }}</a></h3>
     {% if p.detalle %}<p class="card-det"><a href="/producto/{{ p.id }}">{{ p.detalle|truncate(90) }}</a></p>{% endif %}
+    {% if p.otros_datos %}<p class="card-otros">{{ p.otros_datos }}</p>{% endif %}
     <p class="card-precio"><span class="num">{{ pesos(p.precio) }}</span> <small>x {{ p.unidad }}</small></p>
     {% set se_reserva = es_reserva(p) %}
     {% if se_reserva and not p.agotado %}<p class="card-reserva-nota">Se encarga con anticipación: te avisamos cuando llega.</p>{% endif %}

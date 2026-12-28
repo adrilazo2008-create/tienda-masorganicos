@@ -176,6 +176,7 @@ class Producto:
     # NO tiene stock propio y nunca avisa "pocas unidades"/"agotado": esta
     # disponible o no (Activo / noweb), nada mas (Adriana, 2026-10-04).
     es_combo: bool = False
+    otros_datos: str = ""   # mprimas.OtrosDatos (ej. productor/origen), se muestra en la tarjeta y la ficha
 
     @property
     def unidad(self) -> str:
@@ -215,6 +216,7 @@ SELECT  m.id                     AS id,
         TRIM(m.Codigo)           AS codigo,
         m.Descripcion            AS nombre,
         COALESCE(m.detalle, '')  AS detalle,
+        COALESCE(m.OtrosDatos, '') AS otros_datos,
         m.Precio1                AS precio,
         COALESCE(m.tasaIva, 21)  AS tasa_iva,
         COALESCE(m.Unidad, 90000001) AS unidad_id,
@@ -238,6 +240,7 @@ def _fila_a_producto(r) -> Producto:
         codigo=str(r.codigo or "").strip(),
         nombre=(r.nombre or "").strip(),
         detalle=(r.detalle or "").strip(),
+        otros_datos=(r.otros_datos or "").strip(),
         precio=Decimal(str(r.precio or 0)),
         tasa_iva=float(r.tasa_iva or 21),
         unidad_id=int(r.unidad_id or 90000001),
@@ -283,6 +286,9 @@ def _filtrar_por_stock(prods: list[Producto]) -> list[Producto]:
     salida = []
     for p in prods:
         if p.es_combo or p.rubro_id in RUBROS_SIN_CONTROL_STOCK:
+            if not p.es_combo and p.rubro_id == RUBRO_GRANJA:
+                # Granja no se oculta, pero el cartel Agotado/Pocas unidades tiene que contar lo ya pedido por la web
+                p = replace(p, stock=p.stock - float(reservado.get(p.id, 0)))
             salida.append(p)
             continue
         disponible = p.stock - float(reservado.get(p.id, 0))
