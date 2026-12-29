@@ -8,6 +8,9 @@
   .emp-caja{background:#fff;border:1px solid #dfe5da;border-radius:12px;padding:.9rem 1rem;margin:.6rem 0}
   .emp-caja select{width:100%;padding:.6rem;font:inherit}
   .emp-ya{text-align:right;margin:.2rem 0}
+  .emp-social{display:grid;grid-template-columns:1fr;gap:.8rem;justify-items:center;max-width:420px;margin:.8rem auto 0}
+  .emp-social img{width:100%;height:auto;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+  .emp-social img[src*=alacena],.emp-social img[src*=verano],.emp-social img[src*=pedido]{width:85%}
   /* letra grande y un producto por fila: se mira sobre todo desde el celular (2026-12-29) */
   .emp{font-size:1.1rem}
   .emp .chico,.emp small{font-size:1rem;line-height:1.45}
@@ -70,6 +73,17 @@
   <h2>Por qué elegirnos</h2>
   <div class="emp-caja">
     <p><b>Más de 1.200 familias compran con nosotros.</b> Desde 2019 ayudamos a elegir lo que les hace bien, con información y alimentos confiables.</p>
+    <div class="emp-social">
+      {% for f, alt in [
+          ('google1', 'Reseña de 5 estrellas en Google: gran variedad de productos orgánicos, muy frescos, y atención excelente'),
+          ('instagram-pedido', 'Historia de una clienta: qué placer entrar a casa y que haya llegado mi pedido de frutas y verduras'),
+          ('instagram-pollo', 'Historia de una clienta: el pollo que mandaste, divino'),
+          ('google2', 'Reseña de 5 estrellas en Google: variedad, calidad y atención excelente'),
+          ('instagram-alacena', 'Historia de una clienta: mis alacenas te estaban necesitando'),
+          ('instagram-verano', 'Historia de una clienta: gracias infinitas al verano y a Más Orgánicos') ] %}
+      <img src="/static/img/social/{{ f }}.jpg?v={{ V }}" alt="{{ alt }}" loading="lazy" decoding="async"{% if f.startswith('google') %} class="ancha"{% endif %}>
+      {% endfor %}
+    </div>
     {% for t in testimonios[:3] %}
     <p>“{{ t.texto }}”<br><small>— {{ t.nombre }}, {{ t.zona }}</small></p>
     {% endfor %}
