@@ -1028,3 +1028,6 @@ Desde $60.000, 24 h desde la primera visita a `/empeza` (queda en la sesión); s
 
 ## 2026-12-29 — La entrada queda activa para todos los que no iniciaron sesión
 Decisión de Adriana (aprobó la pantalla). `/` y `/catalogo` desvían a `/empeza` a quien no tiene sesión (`_a_la_entrada` en main.py), conservando los datos del aviso. No desvía: con carrito, ya vista en las últimas 24 h, navegación interna, búsquedas/categorías. Se sacó el `noindex`. El envío sin cargo de primera compra pasa a verlo cualquiera sin sesión.
+
+## 2026-12-29 — Carrito con envío de primera compra: aviso para actuar y sin pedir zona
+Adriana lo notó mostrando la pantalla: el carrito no apuraba a confirmar y seguía preguntando la zona. Con la oferta activa: cartel con el tiempo que queda y botón («Sumar productos» / «Confirmar mi pedido»), en el resumen «Envío: Sin cargo» al llegar al mínimo, y se sacan «según tu zona» y «¿Cuánto sale el envío?». Sin la oferta, el carrito queda como antes.

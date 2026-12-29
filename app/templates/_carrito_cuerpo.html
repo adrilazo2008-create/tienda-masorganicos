@@ -1,13 +1,16 @@
+{% set con_faltantes = car.lineas|selectattr('faltante')|list %}
 {% if oferta_envio %}
 {% set falta = oferta_envio.minimo - car.subtotal %}
 <div class="envio-progreso {{ 'listo' if falta <= 0 else '' }}">
   {% if falta > 0 %}
   <p>🎁 Te faltan <b>{{ pesos(falta) }}</b> para el <b>envío sin cargo de tu primera compra</b>.</p>
   {% else %}
-  <p>🎁 <b>Tenés el envío sin cargo</b> por ser tu primera compra.</p>
+  <p>🎉 <b>¡Ya tenés el envío sin cargo!</b> Confirmá el pedido para no perderlo.</p>
   {% endif %}
   <div class="ep-barra"><span style="width: {{ (car.subtotal / oferta_envio.minimo * 100)|round(0, 'floor') if falta > 0 else 100 }}%"></span></div>
-  <p class="chico">Vale si confirmás el pedido dentro de las próximas {{ oferta_envio.quedan }}.</p>
+  <p>⏰ Te quedan <b>{{ oferta_envio.quedan }}</b>{% if falta > 0 %}: sumá lo que falta y confirmá el pedido antes de que venza.{% else %}: después el envío gratis vence.{% endif %}</p>
+  {% if falta > 0 %}<a href="/catalogo" class="btn-grande">Sumar productos</a>
+  {% elif not con_faltantes %}<a href="/checkout" class="btn-grande">Confirmar mi pedido</a>{% endif %}
 </div>
 {% elif umbral_envio %}
 {% set exacto = envio_info.exacto if envio_info else false %}
@@ -114,9 +117,17 @@
   <aside class="carrito-resumen">
     <h2>Resumen</h2>
     <p class="rr"><span>Subtotal</span><span class="num">{{ pesos(car.subtotal) }}</span></p>
+    {% if oferta_envio and car.subtotal >= oferta_envio.minimo %}
+    <p class="rr"><span>Envío (primera compra)</span><span class="num"><b>Sin cargo</b></span></p>
+    <p class="rr chico">No se cobra en el sitio: pagás al recibir.</p>
+    <p class="chico">⏰ Confirmalo dentro de las próximas <b>{{ oferta_envio.quedan }}</b> para no perder el envío gratis.</p>
+    {% elif oferta_envio %}
+    <p class="rr chico">Envío sin cargo en tu primera compra desde {{ pesos(oferta_envio.minimo) }}. No se cobra en el sitio: pagás al recibir.</p>
+    {% else %}
     <p class="rr chico">El costo de envío se calcula en el próximo paso según tu zona. No se cobra en el sitio: pagás al recibir.</p>
     {% include "_consulta_envio.html" %}
-    {% if car.lineas|selectattr('faltante')|list %}
+    {% endif %}
+    {% if con_faltantes %}
     <p class="chico">Elegí qué hacer con lo que no alcanza (arriba) para poder cerrar el pedido.</p>
     <span class="btn-grande" style="opacity:.45;pointer-events:none;">Cerrar pedido</span>
     {% else %}
