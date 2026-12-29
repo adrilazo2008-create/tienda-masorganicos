@@ -1016,3 +1016,6 @@ Caso Viviana Gerber (users.id 4436, pedido 22948): la cuenta tenía `telefono = 
 ## 2026-12-28 — «Otros datos» visible y stock de Granja descuenta lo pedido
 - La tienda nunca leía `mprimas.OtrosDatos` (nunca estuvo en el SELECT): ahora se muestra en la tarjeta y la ficha (`Producto.otros_datos`).
 - Granja (rubro 3, sin control de stock) no restaba lo ya pedido por la web sin facturar: la suprema de gaucho verde con 2 en stock y 4 pedidos no figuraba agotada. Ahora `_filtrar_por_stock` le resta lo reservado (sigue sin ocultarse) y aparece «Agotado»/«Reservar».
+
+## 2026-12-29 — Pedidos sin terminar (registro del checkout)
+Pedido de Adriana: saber quién llega a confirmar y no termina, para escribirle. Tabla `checkout_sin_terminar` (`app/checkout_sin_terminar.py`): se anota al abrir `/checkout`, al escribir el celular, al elegir zona y con cada aviso de error; queda con `grupo_id` al confirmar. No cuenta visitas internas ni localhost. Bajo el celular se avisa que podemos escribirle. Se ve en `conectar` -> Marketing -> Pedidos sin terminar. Próximo: pantalla de entrada para quien no inició sesión, con productos marcados «primera compra» desde el panel (idea de Adriana).

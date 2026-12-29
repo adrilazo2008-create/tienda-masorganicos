@@ -40,7 +40,7 @@
                value="{{ cliente_checkout.telefono if cliente_checkout else '' }}"
                hx-post="/checkout/identificar" hx-trigger="change" hx-target="#identidad" hx-include="this">
       </label>
-      <p class="chico">Con tu celular te reconocemos la próxima vez. Coordinamos todo por WhatsApp.</p>
+      <p class="chico">Con tu celular te reconocemos la próxima vez. Coordinamos todo por WhatsApp. Si no terminás tu pedido, podemos escribirte para ayudarte.</p>
       <div id="identidad" aria-live="polite">
         {% if cliente_checkout %}
           {% include "_checkout_identidad.html" %}

@@ -21,7 +21,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import carrito as carrito_mod
-from . import accesos, atribucion, catalogo, clientes, contenido, cookies_conteo, descuentos, encuesta, fotos, meta_capi, navegacion, pedidos, reservas, rutas_admin, sitio, zonas
+from . import accesos, atribucion, catalogo, checkout_sin_terminar, clientes, contenido, cookies_conteo, descuentos, encuesta, fotos, meta_capi, navegacion, pedidos, reservas, rutas_admin, sitio, zonas
 from .config import get_settings
 from .formato import cantidad as fmt_cantidad
 from .formato import linkify, pesos
@@ -344,6 +344,9 @@ def render(request: Request, plantilla: str, **extra):
     contexto = ctx(request, **extra)
     atribucion.capturar(request)
     accesos.registrar(request, contexto.get("cliente"))
+    if plantilla == "checkout.html":
+        checkout_sin_terminar.registrar(request, extra.get("car"),
+                                        contexto.get("cliente") or extra.get("cliente_checkout"), extra.get("error"))
     return templates.TemplateResponse(request, plantilla, contexto)
 
 
@@ -673,6 +676,7 @@ def carrito_sumar_a_pedido(request: Request):
     if agregados:
         items = carrito_mod._leer(request.session)
         carrito_mod._guardar(request.session, [it for it in items if it["producto_id"] not in agregados])
+        checkout_sin_terminar.completar(request, ab["id"])
     if fallidos:
         request.session["carrito_msg"] = ("No se pudieron sumar al pedido: " + ", ".join(fallidos)
                                           + ". Quedaron en tu carrito.")
@@ -714,6 +718,7 @@ def checkout(request: Request):
 @app.post("/checkout/identificar", response_class=HTMLResponse)
 def checkout_identificar(request: Request, telefono: str = Form(...)):
     c = clientes.buscar_por_telefono(telefono)
+    checkout_sin_terminar.anotar(request, cli=c, telefono=telefono)
     dirs = []
     sugerido = None
     reservas_sumadas = []
@@ -766,6 +771,7 @@ def checkout_confirmar(
     utm_content: str = Form(""), fbclid: str = Form(""),
     otro_igual: str = Form(""),
 ):
+    checkout_sin_terminar.anotar(request, telefono=telefono)
     # La altura se guarda como número, pero el campo es de texto libre: alguien
     # puede escribir "1541 o 1547" (pasó el 2026-11-06, daba error 500 al
     # confirmar). Nos quedamos con el primer número y el texto original no se
@@ -952,6 +958,7 @@ def checkout_confirmar(
     numero = None
     if graba:
         numero = pedidos.crear(p)
+        checkout_sin_terminar.completar(request, numero)
         # los que mandó el navegador (cookie/localStorage, 30 días) mandan; si no vino nada, la sesión
         atribucion.guardar(numero, atribucion.desde_formulario(
             utm_source, utm_medium, utm_campaign, utm_content, fbclid) or request.session.get("atrib"))
@@ -1050,6 +1057,14 @@ def checkout_encuesta(request: Request, grupo_id: int = Form(0), respuesta: str 
     cid = request.session.get("cliente_id")
     if cid:
         encuesta.guardar(int(cid), grupo_id, respuesta, texto)
+    return JSONResponse({"ok": True})
+
+
+@app.post("/checkout/avance")
+def checkout_avance(request: Request, zona: str = Form(""), error: str = Form("")):
+    """Lo que el navegador sabe del checkout y el servidor no: la zona elegida y los avisos que frenan el envío."""
+    from fastapi.responses import JSONResponse
+    checkout_sin_terminar.anotar(request, zona=zona, error=error)
     return JSONResponse({"ok": True})
 
 

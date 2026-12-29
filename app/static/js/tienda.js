@@ -155,7 +155,20 @@ function elegirModalidadResumen(v){
   if (r){ r.checked = true; recalcularEnvio(); }
 }
 function fmtPeso(n){ return '$' + Math.round(n).toLocaleString('es-AR'); }
-function iniciarCheckout(){ toggleEntrega(); iniciarBuscaZona(); }
+function iniciarCheckout(){
+  toggleEntrega(); iniciarBuscaZona();
+  var z = document.getElementById('sel-zona');
+  if (z) z.addEventListener('change', function(){
+    if (z.value !== '0') avanceCheckout('zona', z.options[z.selectedIndex].text.trim());
+  });
+}
+// registro de pedidos sin terminar: lo que pasa en el navegador y el servidor no ve
+function avanceCheckout(clave, valor){
+  try {
+    var d = new FormData(); d.append(clave, valor);
+    navigator.sendBeacon('/checkout/avance', d);
+  } catch(e){}
+}
 
 // checkout: buscar dirección -> autocompletar zona + calle/altura/localidad
 function iniciarBuscaZona(){
@@ -590,6 +603,7 @@ function confirmarCheckout(f){
       b.parentNode.insertBefore(aviso0, b);
     }
     aviso0.textContent = 'Revisá tu celular: escribilo con código de área y número, por ejemplo 11 5504 6740.';
+    avanceCheckout('error', 'Celular mal escrito');
     try { aviso0.scrollIntoView({ block: 'center' }); } catch(e){}
     if (f.telefono.focus) f.telefono.focus({ preventScroll: true });
     return false;
@@ -617,6 +631,7 @@ function confirmarCheckout(f){
         b.parentNode.insertBefore(aviso, b);
       }
       aviso.textContent = msg;
+      avanceCheckout('error', msg);
       try { aviso.scrollIntoView({ block: 'center' }); } catch(e){}
       if (campo && campo.focus) campo.focus({ preventScroll: true });
       return false;
