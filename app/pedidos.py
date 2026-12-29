@@ -539,8 +539,15 @@ def _recalcular_envio(cx: Connection, pedido_id: int) -> None:
         "SELECT COALESCE(SUM(cantidad * precio), 0) FROM transacciones WHERE grupo = :id AND activo = 1"
     ), {"id": pedido_id}).scalar()
     nuevo_envio = zonas.costo_envio(z, Decimal(str(subtotal)), g.modalidad_envio or "coordinar")
-    if envio_primera.MARCA in (g.observacion or "") and Decimal(str(subtotal)) >= envio_primera.MINIMO:
-        nuevo_envio = Decimal("0.00")
+    obs = g.observacion or ""
+    if envio_primera.MARCA in obs or envio_primera.MARCA_COBRA in obs:
+        if Decimal(str(subtotal)) >= envio_primera.MINIMO:
+            nuevo_envio = Decimal("0.00")
+            nueva = obs.replace(envio_primera.MARCA_COBRA, envio_primera.MARCA)
+        else:                                   # que el cartel no diga NO COBRAR si el envío volvió a cobrarse
+            nueva = obs.replace(envio_primera.MARCA, envio_primera.MARCA_COBRA)
+        if nueva != obs:
+            cx.execute(text("UPDATE grupos SET observacion = :o WHERE id = :id"), {"o": nueva, "id": pedido_id})
     cx.execute(text("UPDATE grupos SET precioEnvio = :envio, updated_at = :now WHERE id = :id"),
                {"envio": nuevo_envio, "now": datetime.now(), "id": pedido_id})
 

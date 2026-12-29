@@ -1034,3 +1034,6 @@ Adriana lo notó mostrando la pantalla: el carrito no apuraba a confirmar y segu
 
 ## 2026-12-29 — Aviso de cookies más corto
 Pedido de Adriana (menos para pensar): «Usamos cookies para que la tienda funcione mejor. Más información.» El detalle (Meta, Microsoft Clarity) sigue en la página de privacidad; botones y comportamiento sin cambios.
+
+## 2026-12-29 — Envío sin cargo bien visible para que no se cobre
+Pedido de Adriana. La marca en `grupos.observacion` pasó a «ENVÍO SIN CARGO POR PRIMERA COMPRA - NO COBRAR». Si al editar el pedido queda bajo el mínimo (se vuelve a cobrar), cambia a «PRIMERA COMPRA BAJO EL MÍNIMO - COBRAR EL ENVÍO». El cartel grande en las pantallas está en `conectar`.

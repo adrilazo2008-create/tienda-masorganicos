@@ -19,7 +19,9 @@ log = logging.getLogger(__name__)
 
 MINIMO = Decimal("60000")
 HORAS = 24
-MARCA = "Envío sin cargo por primera compra"      # va en grupos.observacion: se respeta al editar el pedido
+# Van en grupos.observacion, bien visibles para quien prepara y cobra (conectar las reconoce); se respetan al editar el pedido.
+MARCA = "ENVÍO SIN CARGO POR PRIMERA COMPRA - NO COBRAR"
+MARCA_COBRA = "PRIMERA COMPRA BAJO EL MÍNIMO - COBRAR EL ENVÍO"
 _CLAVE = "envio_primera_desde"
 
 
