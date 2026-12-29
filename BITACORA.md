@@ -1031,3 +1031,6 @@ Decisión de Adriana (aprobó la pantalla). `/` y `/catalogo` desvían a `/empez
 
 ## 2026-12-29 — Carrito con envío de primera compra: aviso para actuar y sin pedir zona
 Adriana lo notó mostrando la pantalla: el carrito no apuraba a confirmar y seguía preguntando la zona. Con la oferta activa: cartel con el tiempo que queda y botón («Sumar productos» / «Confirmar mi pedido»), en el resumen «Envío: Sin cargo» al llegar al mínimo, y se sacan «según tu zona» y «¿Cuánto sale el envío?». Sin la oferta, el carrito queda como antes.
+
+## 2026-12-29 — Aviso de cookies más corto
+Pedido de Adriana (menos para pensar): «Usamos cookies para que la tienda funcione mejor. Más información.» El detalle (Meta, Microsoft Clarity) sigue en la página de privacidad; botones y comportamiento sin cambios.
