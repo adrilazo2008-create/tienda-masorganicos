@@ -1084,9 +1084,12 @@ def checkout_encuesta(request: Request, grupo_id: int = Form(0), respuesta: str 
 
 
 @app.get("/empeza", response_class=HTMLResponse)
-def empeza(request: Request):
+def empeza(request: Request, ver: int = 0):
     """Pantalla de entrada para quien llega por primera vez. En prueba (2026-12-29): no está enlazada en ningún lado."""
-    envio_primera.activar(request, _cliente_actual(request))
+    cli = _cliente_actual(request)
+    if cli and not ver:                 # con la cuenta iniciada ya conoce la tienda: derecho al catálogo (?ver=1 para revisarla)
+        return RedirectResponse("/catalogo", status_code=302)
+    envio_primera.activar(request, cli)
     return render(request, "empeza.html", zonas=zonas.zonas(), productos=primera_compra.productos(),
                   testimonios=contenido.testimonios())
 
