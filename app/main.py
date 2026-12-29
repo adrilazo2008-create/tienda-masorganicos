@@ -351,6 +351,27 @@ def render(request: Request, plantilla: str, **extra):
     return templates.TemplateResponse(request, plantilla, contexto)
 
 
+# --------------------------------------------------------------------------- pantalla de entrada
+ENTRADA_HORAS = 24      # después de verla no se vuelve a desviar por este tiempo
+
+
+def _a_la_entrada(request: Request):
+    """Quien no inició sesión y entra a la tienda (inicio o catálogo) ve primero `/empeza` (2026-12-29).
+
+    No se desvía a quien: tiene cuenta abierta, ya la vio hace poco, ya tiene algo en el carrito, viene navegando por la
+    propia tienda (evita que quede atrapado si no guarda cookies) o pide algo puntual (búsqueda, categoría, rubro).
+    """
+    s = request.session
+    if (request.method != "GET" or _cliente_actual(request) or s.get(carrito_mod.CLAVE)
+            or time.time() - s.get("entrada_vista", 0) < ENTRADA_HORAS * 3600
+            or any(k in request.query_params for k in ("q", "categoria", "rubro"))):
+        return None
+    origen = urllib.parse.urlparse(request.headers.get("referer") or "").hostname
+    if origen and origen == request.url.hostname:
+        return None
+    return RedirectResponse("/empeza" + (f"?{request.url.query}" if request.url.query else ""), status_code=302)
+
+
 # --------------------------------------------------------------------------- páginas
 
 @app.get("/", response_class=HTMLResponse)
@@ -366,6 +387,9 @@ def home(request: Request):
                        testimonios=contenido.testimonios(),
                        home_cfg=contenido.home_config(),
                        popup=contenido.popup_home("landing"))
+    desvio = _a_la_entrada(request)
+    if desvio:
+        return desvio
     return render(request, "home.html",
                   destacados=catalogo.destacados(12),
                   habituales=_habituales(_cliente_actual(request), 8),
@@ -380,6 +404,9 @@ def home(request: Request):
 @app.get("/catalogo", response_class=HTMLResponse)
 def ver_catalogo(request: Request, categoria: Optional[int] = None,
                  rubro: Optional[int] = None, q: Optional[str] = None):
+    desvio = _a_la_entrada(request)
+    if desvio:
+        return desvio
     productos = catalogo.listar(categoria_id=categoria, rubro_id=rubro, busqueda=q)
     rubros = catalogo.rubros()
     rubro_actual = next((r for r in rubros if r["id"] == rubro), None)
@@ -1085,11 +1112,13 @@ def checkout_encuesta(request: Request, grupo_id: int = Form(0), respuesta: str 
 
 @app.get("/empeza", response_class=HTMLResponse)
 def empeza(request: Request, ver: int = 0):
-    """Pantalla de entrada para quien llega por primera vez. En prueba (2026-12-29): no está enlazada en ningún lado."""
+    """Pantalla de entrada para quien llega sin sesión iniciada (ver `_a_la_entrada`)."""
     cli = _cliente_actual(request)
     if cli and not ver:                 # con la cuenta iniciada ya conoce la tienda: derecho al catálogo (?ver=1 para revisarla)
         return RedirectResponse("/catalogo" + (f"?{request.url.query}" if request.url.query else ""), status_code=302)
     envio_primera.activar(request, cli)
+    if not cli:
+        request.session["entrada_vista"] = int(time.time())
     return render(request, "empeza.html", zonas=zonas.zonas(), productos=primera_compra.productos(),
                   testimonios=contenido.testimonios())
 

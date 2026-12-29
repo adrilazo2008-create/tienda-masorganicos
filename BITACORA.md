@@ -1025,3 +1025,6 @@ Para quien llega por primera vez. NO está enlazada ni es destino de avisos toda
 
 ## 2026-12-29 — Envío sin cargo de primera compra (en prueba)
 Desde $60.000, 24 h desde la primera visita a `/empeza` (queda en la sesión); solo lo ve quien pasó por ahí. «Primera compra» = sin pedidos web ni FC/PT en el ERP con ese celular; si al confirmar ya compró, se avisa antes de grabar. Vale en las dos modalidades. La marca en `grupos.observacion` hace que se respete al editar el pedido. Módulo `app/envio_primera.py`.
+
+## 2026-12-29 — La entrada queda activa para todos los que no iniciaron sesión
+Decisión de Adriana (aprobó la pantalla). `/` y `/catalogo` desvían a `/empeza` a quien no tiene sesión (`_a_la_entrada` en main.py), conservando los datos del aviso. No desvía: con carrito, ya vista en las últimas 24 h, navegación interna, búsquedas/categorías. Se sacó el `noindex`. El envío sin cargo de primera compra pasa a verlo cualquiera sin sesión.
