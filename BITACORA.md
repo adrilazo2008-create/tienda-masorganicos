@@ -1019,3 +1019,6 @@ Caso Viviana Gerber (users.id 4436, pedido 22948): la cuenta tenía `telefono = 
 
 ## 2026-12-29 — Pedidos sin terminar (registro del checkout)
 Pedido de Adriana: saber quién llega a confirmar y no termina, para escribirle. Tabla `checkout_sin_terminar` (`app/checkout_sin_terminar.py`): se anota al abrir `/checkout`, al escribir el celular, al elegir zona y con cada aviso de error; queda con `grupo_id` al confirmar. No cuenta visitas internas ni localhost. Bajo el celular se avisa que podemos escribirle. Se ve en `conectar` -> Marketing -> Pedidos sin terminar. Próximo: pantalla de entrada para quien no inició sesión, con productos marcados «primera compra» desde el panel (idea de Adriana).
+
+## 2026-12-29 — Pantalla de entrada `/empeza` (en prueba)
+Para quien llega por primera vez. NO está enlazada ni es destino de avisos todavía: se prueba con https://tienda.masorganicos.com.ar/empeza?interno=1 . Productos: panel -> Primera compra (tabla `productos_primera_compra`, base tienda). Zona elegida pasa al carrito. Pendiente: OK de Adriana, fotos/texto propio, y decidir si la ve quien no inició sesión al entrar a la home.

@@ -9,6 +9,7 @@ cortarle el acceso a alguien, se cambia la contraseña.
 from __future__ import annotations
 
 import re
+import urllib.parse
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from . import catalogo, contenido, zonas
+from . import catalogo, contenido, primera_compra, zonas
 from .config import get_settings
 from .formato import pesos
 
@@ -191,6 +192,32 @@ def admin_destacado_set(request: Request, producto_id: int, valor: int = Form(..
         return RedirectResponse("/admin/login", status_code=303)
     catalogo.set_destacado(producto_id, bool(valor))
     return RedirectResponse(f"/admin/destacados?q={q}", status_code=303)
+
+
+# --------------------------------------------------------------------------- primera compra
+
+@router.get("/primera-compra", response_class=HTMLResponse)
+def admin_primera_compra(request: Request, q: str = ""):
+    if not _logueado(request):
+        return RedirectResponse("/admin/login", status_code=303)
+    q = (q or "").strip()
+    resultados = catalogo.listar(busqueda=q, limite=30) if q else []
+    marcados = primera_compra.ids()
+    disponibles = catalogo.obtener_varios(marcados)
+    nombres = catalogo.nombres_por_id(marcados)      # los sin stock también se listan, para poder quitarlos
+    actuales = [{"id": i, "nombre": nombres.get(i, "Producto " + str(i)),
+                 "rubro": disponibles[i].rubro if i in disponibles else "Hoy no se muestra (sin stock o no está a la venta)"}
+                for i in marcados]
+    return _render(request, "admin_primera_compra.html", q=q, marcados=set(marcados),
+                  actuales=actuales, resultados=resultados)
+
+
+@router.post("/primera-compra/{producto_id}")
+def admin_primera_compra_set(request: Request, producto_id: int, valor: int = Form(...), q: str = Form("")):
+    if not _logueado(request):
+        return RedirectResponse("/admin/login", status_code=303)
+    primera_compra.marcar(producto_id, bool(valor))
+    return RedirectResponse(f"/admin/primera-compra?q={urllib.parse.quote(q)}", status_code=303)
 
 
 # --------------------------------------------------------------------------- carrusel

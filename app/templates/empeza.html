@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Empezá tu primer pedido — Más Orgánicos{% endblock %}
+{% block contenido %}
+<style>
+  .emp{max-width:760px;margin:0 auto}
+  .emp h1{margin:.6rem 0}
+  .emp h2{margin:1.6rem 0 .6rem}
+  .emp-caja{background:#fff;border:1px solid #dfe5da;border-radius:12px;padding:.9rem 1rem;margin:.6rem 0}
+  .emp-caja select{width:100%;padding:.6rem;font:inherit}
+  .emp-ya{text-align:right;margin:.2rem 0}
+</style>
+<meta name="robots" content="noindex">
+<div class="emp">
+  <p class="emp-ya"><a href="/cuenta">Ya soy cliente →</a></p>
+  <h1>Frutas, verduras y almacén agroecológico, en tu puerta</h1>
+  <p>Desde 2019 en Zona Norte, GBA y CABA.</p>
+
+  <div class="emp-caja">
+    <label for="emp-zona"><b>¿Llegamos a tu casa?</b></label>
+    <select id="emp-zona">
+      <option value="">Elegí tu zona…</option>
+      {% for z in zonas %}
+      <option value="{{ z.id }}" data-envio="{{ pesos(z.precio) }}"
+              data-dia="{{ '' if not z.descuento else ('sin cargo' if not z.precio_dia else pesos(z.precio_dia)) }}"
+              data-min="{{ pesos(z.minimo_compra) if z.minimo_compra else '' }}"
+              data-gratis="{{ pesos(z.envio_gratis) if z.envio_gratis else '' }}"
+              data-mensaje="{{ z.mensaje }}">{{ z.titulo }}</option>
+      {% endfor %}
+    </select>
+    <p id="emp-zona-info" aria-live="polite" class="chico">Vas a ver el día de reparto, el envío y el pedido mínimo.</p>
+    <p class="chico"><a href="/envios">No sé cuál es mi zona</a></p>
+  </div>
+
+  {% if productos %}
+  <h2>Para tu primer pedido</h2>
+  <div class="grid">
+    {% for p in productos %}{% include "_card.html" %}{% endfor %}
+  </div>
+  <p><a href="/carrito" class="btn-grande">Ver mi carrito</a></p>
+  {% endif %}
+
+  <h2>Cómo funciona</h2>
+  <div class="emp-caja">
+    <ol>
+      <li>Armás tu pedido acá.</li>
+      <li>Coordinamos día y horario por WhatsApp.</li>
+      <li>Pagás cuando lo recibís.</li>
+    </ol>
+  </div>
+
+  <h2>Por qué elegirnos</h2>
+  <div class="emp-caja">
+    <p><b>Más de 1.200 familias compran con nosotros.</b> Desde 2019 ayudamos a elegir lo que les hace bien, con información y alimentos confiables.</p>
+    {% for t in testimonios[:3] %}
+    <p>“{{ t.texto }}”<br><small>— {{ t.nombre }}, {{ t.zona }}</small></p>
+    {% endfor %}
+  </div>
+
+  <p><a href="/catalogo" class="btn-sec">Ver todo el catálogo</a></p>
+</div>
+<script>
+(function(){
+  var s = document.getElementById('emp-zona'), info = document.getElementById('emp-zona-info'), base = info.textContent;
+  s.addEventListener('change', function(){
+    var o = s.options[s.selectedIndex];
+    if (!o.value){ info.textContent = base; return; }
+    var d = o.dataset, t = [];
+    if (d.mensaje) t.push(d.mensaje);
+    t.push('Envío ' + d.envio + (d.dia ? ' a coordinar, ' + d.dia + ' el día de reparto' : ''));
+    if (d.gratis) t.push('Sin cargo desde ' + d.gratis);
+    if (d.min) t.push('Pedido mínimo ' + d.min);
+    info.textContent = t.join(' · ');
+  });
+})();
+</script>
+{% endblock %}

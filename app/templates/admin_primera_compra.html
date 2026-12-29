@@ -1,0 +1,49 @@
+{% extends "admin_base.html" %}
+{% block title %}Primera compra — Admin{% endblock %}
+{% block contenido %}
+<h1>Productos para la primera compra</h1>
+<p class="chico">Son los que ve alguien nuevo en la <a href="/empeza?interno=1" target="_blank">pantalla de entrada</a>, en el orden en que los marcás.
+Conviene que sean pocos (entre 3 y 6). Si uno se queda sin stock, puede dejar de mostrarse solo.</p>
+
+<form method="get" action="/admin/primera-compra" class="verif-form">
+  <input type="search" name="q" value="{{ q }}" placeholder="Buscar producto por nombre…">
+  <button type="submit" class="btn-grande">Buscar</button>
+</form>
+
+<h2>Marcados ({{ actuales|length }})</h2>
+{% if actuales %}
+<table class="tabla-pedidos">
+  <thead><tr><th>Producto</th><th>Rubro</th><th></th></tr></thead>
+  <tbody>
+    {% for p in actuales %}
+    <tr><td>{{ p.nombre }}</td><td>{{ p.rubro }}</td>
+      <td><form method="post" action="/admin/primera-compra/{{ p.id }}">
+        <input type="hidden" name="valor" value="0"><input type="hidden" name="q" value="{{ q }}">
+        <button type="submit" class="btn-mini">Quitar</button></form></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="chico">Todavía no marcaste ninguno.</p>
+{% endif %}
+
+{% if q %}
+<h2 style="margin-top:1.6rem">Resultados para "{{ q }}"</h2>
+{% if resultados %}
+<table class="tabla-pedidos">
+  <thead><tr><th>Producto</th><th>Rubro</th><th></th></tr></thead>
+  <tbody>
+    {% for p in resultados %}
+    <tr><td>{{ p.nombre }}</td><td>{{ p.rubro }}</td>
+      <td>{% if p.id in marcados %}<span class="tag">Ya marcado</span>{% else %}
+        <form method="post" action="/admin/primera-compra/{{ p.id }}">
+          <input type="hidden" name="valor" value="1"><input type="hidden" name="q" value="{{ q }}">
+          <button type="submit" class="btn-mini">Marcar</button></form>{% endif %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="chico">No encontramos productos con ese nombre.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

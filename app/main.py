@@ -21,7 +21,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import carrito as carrito_mod
-from . import accesos, atribucion, catalogo, checkout_sin_terminar, clientes, contenido, cookies_conteo, descuentos, encuesta, fotos, meta_capi, navegacion, pedidos, reservas, rutas_admin, sitio, zonas
+from . import accesos, atribucion, catalogo, checkout_sin_terminar, clientes, contenido, cookies_conteo, descuentos, encuesta, fotos, meta_capi, navegacion, pedidos, primera_compra, reservas, rutas_admin, sitio, zonas
 from .config import get_settings
 from .formato import cantidad as fmt_cantidad
 from .formato import linkify, pesos
@@ -1058,6 +1058,13 @@ def checkout_encuesta(request: Request, grupo_id: int = Form(0), respuesta: str 
     if cid:
         encuesta.guardar(int(cid), grupo_id, respuesta, texto)
     return JSONResponse({"ok": True})
+
+
+@app.get("/empeza", response_class=HTMLResponse)
+def empeza(request: Request):
+    """Pantalla de entrada para quien llega por primera vez. En prueba (2026-12-29): no está enlazada en ningún lado."""
+    return render(request, "empeza.html", zonas=zonas.zonas(), productos=primera_compra.productos(),
+                  testimonios=contenido.testimonios())
 
 
 @app.post("/checkout/avance")
