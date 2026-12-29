@@ -1022,3 +1022,6 @@ Pedido de Adriana: saber quién llega a confirmar y no termina, para escribirle.
 
 ## 2026-12-29 — Pantalla de entrada `/empeza` (en prueba)
 Para quien llega por primera vez. NO está enlazada ni es destino de avisos todavía: se prueba con https://tienda.masorganicos.com.ar/empeza?interno=1 . Productos: panel -> Primera compra (tabla `productos_primera_compra`, base tienda). Zona elegida pasa al carrito. Pendiente: OK de Adriana, fotos/texto propio, y decidir si la ve quien no inició sesión al entrar a la home.
+
+## 2026-12-29 — Envío sin cargo de primera compra (en prueba)
+Desde $60.000, 24 h desde la primera visita a `/empeza` (queda en la sesión); solo lo ve quien pasó por ahí. «Primera compra» = sin pedidos web ni FC/PT en el ERP con ese celular; si al confirmar ya compró, se avisa antes de grabar. Vale en las dos modalidades. La marca en `grupos.observacion` hace que se respete al editar el pedido. Módulo `app/envio_primera.py`.

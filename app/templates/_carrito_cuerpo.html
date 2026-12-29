@@ -1,4 +1,15 @@
-{% if umbral_envio %}
+{% if oferta_envio %}
+{% set falta = oferta_envio.minimo - car.subtotal %}
+<div class="envio-progreso {{ 'listo' if falta <= 0 else '' }}">
+  {% if falta > 0 %}
+  <p>🎁 Te faltan <b>{{ pesos(falta) }}</b> para el <b>envío sin cargo de tu primera compra</b>.</p>
+  {% else %}
+  <p>🎁 <b>Tenés el envío sin cargo</b> por ser tu primera compra.</p>
+  {% endif %}
+  <div class="ep-barra"><span style="width: {{ (car.subtotal / oferta_envio.minimo * 100)|round(0, 'floor') if falta > 0 else 100 }}%"></span></div>
+  <p class="chico">Vale si confirmás el pedido dentro de las próximas {{ oferta_envio.quedan }}.</p>
+</div>
+{% elif umbral_envio %}
 {% set exacto = envio_info.exacto if envio_info else false %}
 {% if exacto %}
 {% set falta = umbral_envio - car.subtotal %}

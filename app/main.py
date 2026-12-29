@@ -21,7 +21,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import carrito as carrito_mod
-from . import accesos, atribucion, catalogo, checkout_sin_terminar, clientes, contenido, cookies_conteo, descuentos, encuesta, fotos, meta_capi, navegacion, pedidos, primera_compra, reservas, rutas_admin, sitio, zonas
+from . import accesos, atribucion, catalogo, checkout_sin_terminar, envio_primera, clientes, contenido, cookies_conteo, descuentos, encuesta, fotos, meta_capi, navegacion, pedidos, primera_compra, reservas, rutas_admin, sitio, zonas
 from .config import get_settings
 from .formato import cantidad as fmt_cantidad
 from .formato import linkify, pesos
@@ -336,6 +336,7 @@ def ctx(request: Request, **extra):
         google_ads_id=contenido.google_ads_id() if not meta_capi.es_host_local(request) else "",
         google_ads_compra=contenido.google_ads_compra() if not meta_capi.es_host_local(request) else "",
     )
+    base["oferta_envio"] = envio_primera.oferta(request, cli_actual)
     base.update(extra)
     return base
 
@@ -891,6 +892,25 @@ def checkout_confirmar(
                       direccion_ppal=dirs[0] if dirs else None, direcciones_cliente=dirs,
                       token=secrets.token_urlsafe(12))
 
+    # Envío sin cargo de primera compra: si la pantalla se lo mostró pero ese celular ya compró, se avisa ANTES de grabar.
+    primera_gratis = False
+    if entrega != "retira" and envio_primera.oferta(request) and car.subtotal >= envio_primera.MINIMO:
+        cli_prev = _cliente_actual(request) or clientes.buscar_por_telefono(telefono)
+        if envio_primera.es_primera(cli_prev, telefono):
+            primera_gratis = True
+        else:
+            envio_primera.quitar(request)
+            cli_sesion = _cliente_actual(request)
+            dirs = clientes.direcciones(cli_sesion.id) if cli_sesion else []
+            return render(request, "checkout.html", car=car, zonas=zonas.zonas(),
+                          sucursales=zonas.sucursales(), permitir_escribir=graba,
+                          error="El envío sin cargo es solo para la primera compra y con este celular ya tenemos compras. "
+                                "Revisá el total con el envío y volvé a confirmar.",
+                          cliente_checkout=cli_sesion, cliente_encontrado=cli_sesion,
+                          existe=cli_sesion is not None,
+                          direccion_ppal=dirs[0] if dirs else None, direcciones_cliente=dirs,
+                          token=secrets.token_urlsafe(12))
+
     # cliente
     # Con sesión iniciada manda la cuenta logueada, no el celular tipeado: si lo
     # escribió distinto (ej. uno viejo de una cuenta fusionada) se creaba otro
@@ -925,6 +945,9 @@ def checkout_confirmar(
         precio_envio = zonas.costo_envio(z, car.subtotal, modalidad_envio_guardada)
         obs_envio = ("Envío el día de reparto de la zona" if elige_dia
                      else "Envío a coordinar día/horario")
+        if primera_gratis:
+            precio_envio = Decimal("0.00")
+            obs_envio += " - " + envio_primera.MARCA
         if graba:
             id_dir = clientes.guardar_direccion(cli.id, direccion, int(altura or 0),
                                                 localidad, z.id, info_adicional,
@@ -1063,6 +1086,7 @@ def checkout_encuesta(request: Request, grupo_id: int = Form(0), respuesta: str 
 @app.get("/empeza", response_class=HTMLResponse)
 def empeza(request: Request):
     """Pantalla de entrada para quien llega por primera vez. En prueba (2026-12-29): no está enlazada en ningún lado."""
+    envio_primera.activar(request, _cliente_actual(request))
     return render(request, "empeza.html", zonas=zonas.zonas(), productos=primera_compra.productos(),
                   testimonios=contenido.testimonios())
 

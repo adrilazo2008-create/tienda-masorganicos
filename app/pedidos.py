@@ -525,10 +525,10 @@ def _bloquear_editable(cx: Connection, pedido_id: int, cliente_id: int):
 
 
 def _recalcular_envio(cx: Connection, pedido_id: int) -> None:
-    from . import zonas  # import diferido: zonas no depende de pedidos
+    from . import envio_primera, zonas  # import diferido: zonas no depende de pedidos
 
     g = cx.execute(text(
-        "SELECT retira, id_zonaEnvio, modalidad_envio FROM grupos WHERE id = :id"
+        "SELECT retira, id_zonaEnvio, modalidad_envio, observacion FROM grupos WHERE id = :id"
     ), {"id": pedido_id}).first()
     if not g or g.retira:
         return
@@ -539,6 +539,8 @@ def _recalcular_envio(cx: Connection, pedido_id: int) -> None:
         "SELECT COALESCE(SUM(cantidad * precio), 0) FROM transacciones WHERE grupo = :id AND activo = 1"
     ), {"id": pedido_id}).scalar()
     nuevo_envio = zonas.costo_envio(z, Decimal(str(subtotal)), g.modalidad_envio or "coordinar")
+    if envio_primera.MARCA in (g.observacion or "") and Decimal(str(subtotal)) >= envio_primera.MINIMO:
+        nuevo_envio = Decimal("0.00")
     cx.execute(text("UPDATE grupos SET precioEnvio = :envio, updated_at = :now WHERE id = :id"),
                {"envio": nuevo_envio, "now": datetime.now(), "id": pedido_id})
 

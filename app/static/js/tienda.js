@@ -102,7 +102,10 @@ function recalcularEnvio(){
     // "el día de la zona" = sin cargo si supera el valor de envío gratis; si no, precio del día.
     var costoCoord = precio;
     var costoDia = (gratis && sub >= gratis) ? 0 : diapre;
-    eligeModalidad = costoDia < costoCoord;   // solo ofrecemos elegir si "el día" conviene
+    var primera = parseFloat(subEl.dataset.primera || '0');
+    var sinCargo = primera > 0 && sub >= primera;     // primera compra: gratis en las dos modalidades
+    if (sinCargo) costoCoord = costoDia = 0;
+    eligeModalidad = sinCargo || costoDia < costoCoord;   // solo ofrecemos elegir si "el día" conviene
     costoCoordR = costoCoord; costoDiaR = costoDia; minimoR = minc;
 
     var modalidad = 'coordinar';
@@ -111,6 +114,8 @@ function recalcularEnvio(){
     envio = (modalidad === 'dia') ? costoDia : costoCoord;
 
     if (minc && sub < minc) info = 'Compra mínima para esta zona: ' + fmtPeso(minc);
+    else if (sinCargo) info = '🎁 Envío sin cargo por ser tu primera compra.';
+    else if (primera > 0) info = 'Te faltan ' + fmtPeso(primera - sub) + ' para el envío sin cargo de tu primera compra.';
     else if (modalidad === 'dia' && envio === 0) info = 'Envío sin cargo el día que repartimos tu zona.';
     else if (eligeModalidad && costoDia === 0) info = 'Elegí “el día que pasamos por tu zona” y el envío es sin cargo.';
 
@@ -119,7 +124,7 @@ function recalcularEnvio(){
 
     var od = document.getElementById('opt-dia');
     var oc = document.getElementById('opt-coord');
-    if (oc) oc.textContent = 'Día y horario a coordinar — ' + fmtPeso(precio);
+    if (oc) oc.textContent = 'Día y horario a coordinar — ' + (sinCargo ? 'sin cargo' : fmtPeso(precio));
     if (od) od.textContent = 'El día que pasamos por tu zona — ' + (costoDia === 0 ? 'sin cargo' : fmtPeso(diapre));
   }
   if (modBox) modBox.hidden = !eligeModalidad;
@@ -133,10 +138,10 @@ function recalcularEnvio(){
       var rr = document.querySelector('input[name=modalidad_resumen][value=' + (mm ? mm.value : 'coordinar') + ']');
       if (rr) rr.checked = true;
       var rc = document.getElementById('r-opt-coord'), rd = document.getElementById('r-opt-dia');
-      if (rc) rc.textContent = 'A coordinar — ' + fmtPeso(costoCoordR);
+      if (rc) rc.textContent = 'A coordinar — ' + (costoCoordR === 0 ? 'sin cargo' : fmtPeso(costoCoordR));
       if (rd) rd.textContent = 'En reparto por zona — ' + (costoDiaR === 0 ? 'sin cargo' : fmtPeso(costoDiaR));
       var rn = document.getElementById('r-modalidad-nota');
-      if (rn) rn.hidden = !(costoDiaR === 0 && rr && rr.value === 'coordinar');
+      if (rn) rn.hidden = !(costoDiaR === 0 && costoCoordR > 0 && rr && rr.value === 'coordinar');
     }
   }
   var rm = document.getElementById('r-minimo');

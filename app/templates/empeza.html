@@ -15,6 +15,13 @@
   <h1>Frutas, verduras y almacén agroecológico, en tu puerta</h1>
   <p>Desde 2019 en Zona Norte, GBA y CABA.</p>
 
+  {% if oferta_envio %}
+  <div class="emp-caja" style="border-color:#2e7d32">
+    <p><b>🎁 Envío sin cargo en tu primera compra</b> desde {{ pesos(oferta_envio.minimo) }}.</p>
+    <p class="chico">Vale si confirmás el pedido dentro de las próximas {{ oferta_envio.quedan }}.</p>
+  </div>
+  {% endif %}
+
   <div class="emp-caja">
     <label for="emp-zona"><b>¿Llegamos a tu casa?</b></label>
     <select id="emp-zona">

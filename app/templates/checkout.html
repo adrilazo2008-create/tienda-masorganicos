@@ -132,7 +132,7 @@
         <p class="rr rr-sinstock"><span>0 · {{ e.nombre|truncate(34) }} — sin stock</span><span class="num">$0</span></p>
       {% endfor %}
     </div>
-    <p class="rr tot"><span>Subtotal</span><span class="num" id="r-subtotal" data-v="{{ car.subtotal }}">{{ pesos(car.subtotal) }}</span></p>
+    <p class="rr tot"><span>Subtotal</span><span class="num" id="r-subtotal" data-v="{{ car.subtotal }}"{% if oferta_envio %} data-primera="{{ oferta_envio.minimo }}"{% endif %}>{{ pesos(car.subtotal) }}</span></p>
     <p class="rr"><span>Envío</span><span class="num" id="r-envio">a calcular</span></p>
     <div id="r-modalidad" class="r-modalidad" hidden>
       <label class="radio"><input type="radio" name="modalidad_resumen" value="coordinar" onchange="elegirModalidadResumen(this.value)"> <span id="r-opt-coord">A coordinar</span></label>
