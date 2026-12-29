@@ -1088,7 +1088,7 @@ def empeza(request: Request, ver: int = 0):
     """Pantalla de entrada para quien llega por primera vez. En prueba (2026-12-29): no está enlazada en ningún lado."""
     cli = _cliente_actual(request)
     if cli and not ver:                 # con la cuenta iniciada ya conoce la tienda: derecho al catálogo (?ver=1 para revisarla)
-        return RedirectResponse("/catalogo", status_code=302)
+        return RedirectResponse("/catalogo" + (f"?{request.url.query}" if request.url.query else ""), status_code=302)
     envio_primera.activar(request, cli)
     return render(request, "empeza.html", zonas=zonas.zonas(), productos=primera_compra.productos(),
                   testimonios=contenido.testimonios())
