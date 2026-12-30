@@ -288,12 +288,42 @@ def actualizar(cliente_id: int, *, nombre: Optional[str] = None, apellido: Optio
         cx.execute(text(f"UPDATE users SET {', '.join(sets)} WHERE id = :id"), params)
 
 
+def _mover_pin_a_nueva_principal(cliente_id: int, anterior: Optional[int], nueva: Optional[int]) -> None:
+    """El pin de mapa de `clientes_ubicacion` (id_direccion = 0) es el de la direccion PRINCIPAL. Si la principal cambia
+    (ej. una direccion temporal por vacaciones), el pin viaja con su direccion: el de la principal anterior pasa a
+    llevar su id y la nueva principal queda con el pin que tenga (o sin pin, y se geocodifica). Igual que conectar.
+    Nunca rompe el checkout."""
+    try:
+        if not nueva or nueva == anterior:
+            return
+        with engine_tienda.connect() as cx:
+            cod = cx.execute(text("SELECT cliente_codigo FROM users WHERE id = :u"), {"u": cliente_id}).scalar()
+        if not cod:
+            return
+        with engine_erp.begin() as cx:
+            if anterior:
+                cx.execute(text("DELETE FROM clientes_ubicacion WHERE cliente_codigo = :c AND id_direccion = :a"),
+                           {"c": cod, "a": anterior})
+            cx.execute(text("UPDATE clientes_ubicacion SET id_direccion = -1 WHERE cliente_codigo = :c AND id_direccion = 0"), {"c": cod})
+            cx.execute(text("UPDATE clientes_ubicacion SET id_direccion = 0 WHERE cliente_codigo = :c AND id_direccion = :n"),
+                       {"c": cod, "n": nueva})
+            if anterior:
+                cx.execute(text("UPDATE clientes_ubicacion SET id_direccion = :a WHERE cliente_codigo = :c AND id_direccion = -1"),
+                           {"c": cod, "a": anterior})
+            else:
+                cx.execute(text("DELETE FROM clientes_ubicacion WHERE cliente_codigo = :c AND id_direccion = -1"), {"c": cod})
+    except Exception:       # noqa: BLE001
+        pass
+
+
 def guardar_direccion(cliente_id: int, direccion: str, altura: int, localidad: str,
                       id_zona: int, info_adicional: str = "", codigo_postal: int = 0,
                       principal: bool = True, barrio: str = "", lote: str = "") -> int:
     # Si la persona ya tiene activa esta MISMA direccion (calle, altura, localidad, barrio y lote), no se crea otra: se reusa
     # y se la deja como principal. Antes cada pedido con envio insertaba una fila nueva (hasta 16 iguales por cliente).
     with engine_tienda.connect() as cx:
+        previa = cx.execute(text("SELECT id_direccion FROM direccion WHERE id_cliente = :c AND principal = 1 AND activo = 1 "
+                                 "ORDER BY id_direccion DESC LIMIT 1"), {"c": cliente_id}).scalar()
         igual = cx.execute(text("""
             SELECT id_direccion FROM direccion
             WHERE id_cliente = :c AND activo = 1
@@ -311,6 +341,8 @@ def guardar_direccion(cliente_id: int, direccion: str, altura: int, localidad: s
                            {"c": cliente_id, "id": id_existente})
             cx.execute(text("UPDATE direccion SET id_zona = :z, infoAdicional = :info WHERE id_direccion = :id"),
                        {"z": id_zona, "info": info_adicional.strip(), "id": id_existente})
+        if principal:
+            _mover_pin_a_nueva_principal(cliente_id, previa, id_existente)
         return id_existente
     if principal:
         with engine_tienda.begin() as cx:
@@ -327,7 +359,10 @@ def guardar_direccion(cliente_id: int, direccion: str, altura: int, localidad: s
                                    loc=localidad.strip(), info=info_adicional.strip(),
                                    ppal=1 if principal else 0,
                                    barrio=barrio.strip() or None, lote=lote.strip() or None))
-        return int(res.lastrowid)
+        nuevo_id = int(res.lastrowid)
+    if principal:
+        _mover_pin_a_nueva_principal(cliente_id, previa, nuevo_id)
+    return nuevo_id
 
 
 def direcciones(cliente_id: int) -> list[dict]:
